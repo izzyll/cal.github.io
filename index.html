@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Remate Vehículos</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#0f172a;
+    color:#fff;
+    padding:40px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+}
+
+.card{
+    background:#1e293b;
+    border:1px solid #334155;
+    border-radius:14px;
+    padding:25px;
+}
+
+h1{
+    margin-bottom:25px;
+    text-align:center;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+}
+
+@media(max-width:700px){
+    .grid{
+        grid-template-columns:1fr;
+    }
+}
+
+label{
+    display:block;
+    margin-bottom:6px;
+    color:#cbd5e1;
+    font-size:14px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    background:#0f172a;
+    border:1px solid #475569;
+    color:white;
+    border-radius:8px;
+    font-size:17px;
+    outline:none;
+}
+
+input:focus{
+    border-color:#38bdf8;
+}
+
+.result{
+    margin-top:30px;
+    background:#0f172a;
+    border-radius:10px;
+    padding:20px;
+    border:1px solid #334155;
+}
+
+.row{
+    display:flex;
+    justify-content:space-between;
+    padding:10px 0;
+}
+
+.total{
+    font-size:30px;
+    color:#22c55e;
+    font-weight:bold;
+}
+
+small{
+    color:#94a3b8;
+    display:block;
+    margin-top:5px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<div class="card">
+
+<h1>💰 Calculadora Total Remate</h1>
+
+<div class="grid">
+
+<div>
+<label>Valor de adjudicación</label>
+<input id="precio" type="text" value="$12.000.000">
+</div>
+
+<div>
+<label>Comisión (%)</label>
+<input id="comision" type="number" value="10">
+<small>Según indique el lote.</small>
+</div>
+
+<div>
+<label>Transferencia</label>
+<input id="transferencia" type="text" value="$400.000">
+</div>
+
+<div>
+<label>TAG</label>
+<input id="tag" type="text" value="$35.000">
+</div>
+
+<div>
+<label>Multas</label>
+<input id="multas" type="text" value="$0">
+</div>
+
+<div>
+<label>Otros gastos</label>
+<input id="otros" type="text" value="$0">
+</div>
+
+</div>
+
+<div class="result">
+
+<div class="row">
+<span>Comisión</span>
+<strong id="txtComision"></strong>
+</div>
+
+<div class="row">
+<span>IVA Comisión (19%)</span>
+<strong id="txtIVA"></strong>
+</div>
+
+<hr style="margin:15px 0;border-color:#334155;">
+
+<div class="row total">
+<span>Total a pagar</span>
+<span id="txtTotal"></span>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const moneyInputs=[
+"precio",
+"transferencia",
+"tag",
+"multas",
+"otros"
+];
+
+function parseMoney(v){
+    return Number(v.replace(/[^\d]/g,""))||0;
+}
+
+function formatMoney(v){
+    return "$"+Number(v).toLocaleString("es-CL");
+}
+
+moneyInputs.forEach(id=>{
+
+    const input=document.getElementById(id);
+
+    input.value=formatMoney(parseMoney(input.value));
+
+    input.addEventListener("input",()=>{
+
+        const value=parseMoney(input.value);
+
+        input.value=formatMoney(value);
+
+        input.setSelectionRange(
+            input.value.length,
+            input.value.length
+        );
+
+        calcular();
+
+    });
+
+});
+
+document.getElementById("comision").addEventListener("input",calcular);
+
+function calcular(){
+
+    const precio=parseMoney(document.getElementById("precio").value);
+
+    const porcentaje=Number(document.getElementById("comision").value)||0;
+
+    const transferencia=parseMoney(document.getElementById("transferencia").value);
+
+    const tag=parseMoney(document.getElementById("tag").value);
+
+    const multas=parseMoney(document.getElementById("multas").value);
+
+    const otros=parseMoney(document.getElementById("otros").value);
+
+    const comision=precio*(porcentaje/100);
+
+    const iva=comision*0.19;
+
+    const total=
+        precio+
+        comision+
+        iva+
+        transferencia+
+        tag+
+        multas+
+        otros;
+
+    document.getElementById("txtComision").innerHTML=formatMoney(comision);
+
+    document.getElementById("txtIVA").innerHTML=formatMoney(iva);
+
+    document.getElementById("txtTotal").innerHTML=formatMoney(total);
+
+}
+
+calcular();
+
+</script>
+
+</body>
+</html>
